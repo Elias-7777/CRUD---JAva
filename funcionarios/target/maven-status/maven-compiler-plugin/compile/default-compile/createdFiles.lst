@@ -1,0 +1,5 @@
+com\exemplo\funcionarios\service\FuncionarioService.class
+com\exemplo\funcionarios\controller\FuncionarioController.class
+com\exemplo\funcionarios\FuncionariosApplication.class
+com\exemplo\funcionarios\repository\FuncionarioRepository.class
+com\exemplo\funcionarios\model\Funcionario.class

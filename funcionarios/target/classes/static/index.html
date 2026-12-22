@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestão de Funcionários</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --azul: #1a56db;
+            --azul-escuro: #1e40af;
+            --azul-claro: #eff6ff;
+            --cinza-bg: #f8fafc;
+            --cinza-borda: #e2e8f0;
+            --texto: #1e293b;
+            --texto-leve: #64748b;
+            --verde: #16a34a;
+            --vermelho: #dc2626;
+            --amarelo: #d97706;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: var(--cinza-bg);
+            color: var(--texto);
+            min-height: 100vh;
+        }
+
+        /* HEADER */
+        header {
+            background: linear-gradient(135deg, #1a56db 0%, #1e40af 100%);
+            color: white;
+            padding: 20px 32px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            box-shadow: 0 4px 12px rgba(26,86,219,0.3);
+        }
+        header .icon { font-size: 32px; }
+        header h1 { font-size: 22px; font-weight: 700; }
+        header p { font-size: 13px; opacity: 0.8; margin-top: 2px; }
+        .header-stats {
+            margin-left: auto;
+            background: rgba(255,255,255,0.15);
+            border-radius: 10px;
+            padding: 10px 20px;
+            text-align: center;
+        }
+        .header-stats strong { font-size: 26px; display: block; }
+        .header-stats span { font-size: 11px; opacity: 0.85; }
+
+        /* LAYOUT */
+        .container { max-width: 1200px; margin: 0 auto; padding: 28px 20px; }
+
+        /* ABAS */
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+            background: white;
+            padding: 6px;
+            border-radius: 12px;
+            border: 1px solid var(--cinza-borda);
+            width: fit-content;
+        }
+        .tab {
+            padding: 9px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            background: transparent;
+            color: var(--texto-leve);
+            transition: all 0.2s;
+        }
+        .tab.ativa {
+            background: var(--azul);
+            color: white;
+            box-shadow: 0 2px 8px rgba(26,86,219,0.3);
+        }
+        .tab:hover:not(.ativa) { background: var(--cinza-bg); }
+
+        /* PAINEL */
+        .painel { display: none; }
+        .painel.ativo { display: block; }
+
+        /* CARD */
+        .card {
+            background: white;
+            border-radius: 14px;
+            border: 1px solid var(--cinza-borda);
+            padding: 28px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+        }
+        .card h2 {
+            font-size: 17px;
+            font-weight: 700;
+            margin-bottom: 22px;
+            color: var(--texto);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* FORMULÁRIO */
+        .grid-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 16px;
+        }
+        .campo { display: flex; flex-direction: column; gap: 6px; }
+        .campo label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--texto-leve);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+        .campo input, .campo select {
+            border: 1.5px solid var(--cinza-borda);
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-size: 14px;
+            color: var(--texto);
+            background: var(--cinza-bg);
+            transition: border-color 0.2s, box-shadow 0.2s;
+            outline: none;
+        }
+        .campo input:focus, .campo select:focus {
+            border-color: var(--azul);
+            box-shadow: 0 0 0 3px rgba(26,86,219,0.12);
+            background: white;
+        }
+
+        .acoes-form {
+            display: flex;
+            gap: 10px;
+            margin-top: 22px;
+        }
+        .btn {
+            padding: 11px 22px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        .btn-primario { background: var(--azul); color: white; }
+        .btn-primario:hover { background: var(--azul-escuro); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(26,86,219,0.3); }
+        .btn-secundario { background: var(--cinza-bg); color: var(--texto-leve); border: 1.5px solid var(--cinza-borda); }
+        .btn-secundario:hover { background: var(--cinza-borda); }
+        .btn-danger { background: #fef2f2; color: var(--vermelho); border: 1.5px solid #fecaca; }
+        .btn-danger:hover { background: #fee2e2; }
+        .btn-sm { padding: 6px 12px; font-size: 12px; }
+
+        /* ALERTA */
+        .alerta {
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            font-weight: 500;
+            display: none;
+        }
+        .alerta.sucesso { background: #f0fdf4; color: var(--verde); border: 1px solid #bbf7d0; }
+        .alerta.erro { background: #fef2f2; color: var(--vermelho); border: 1px solid #fecaca; }
+
+        /* BARRA DE BUSCA */
+        .barra-busca {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .barra-busca input {
+            flex: 1;
+            border: 1.5px solid var(--cinza-borda);
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .barra-busca input:focus { border-color: var(--azul); }
+
+        /* TABELA */
+        .wrapper-tabela { overflow-x: auto; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        thead th {
+            background: var(--cinza-bg);
+            padding: 11px 14px;
+            text-align: left;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--texto-leve);
+            border-bottom: 2px solid var(--cinza-borda);
+        }
+        tbody tr {
+            border-bottom: 1px solid var(--cinza-borda);
+            transition: background 0.15s;
+        }
+        tbody tr:hover { background: var(--azul-claro); }
+        tbody td { padding: 13px 14px; vertical-align: middle; }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+        .badge-azul { background: #dbeafe; color: #1d4ed8; }
+        .badge-verde { background: #dcfce7; color: #15803d; }
+
+        .avatar {
+            width: 36px; height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--azul), #7c3aed);
+            color: white;
+            font-weight: 700;
+            font-size: 14px;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+        }
+        .cell-nome { display: flex; align-items: center; gap: 10px; }
+
+        .vazio {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--texto-leve);
+        }
+        .vazio .emoji { font-size: 42px; margin-bottom: 12px; }
+        .vazio p { font-size: 15px; }
+
+        /* MODAL DE EDIÇÃO */
+        .overlay {
+            position: fixed; inset: 0;
+            background: rgba(15,23,42,0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            padding: 20px;
+        }
+        .overlay.aberto { display: flex; }
+        .modal {
+            background: white;
+            border-radius: 16px;
+            padding: 28px;
+            width: 100%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 22px;
+        }
+        .modal-header h2 { font-size: 18px; }
+        .btn-fechar {
+            background: none; border: none; font-size: 22px;
+            cursor: pointer; color: var(--texto-leve); line-height: 1;
+        }
+        .btn-fechar:hover { color: var(--texto); }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="icon">👥</div>
+    <div>
+        <h1>Gestão de Funcionários</h1>
+        <p>Sistema de cadastro e controle</p>
+    </div>
+    <div class="header-stats">
+        <strong id="totalFuncionarios">0</strong>
+        <span>funcionários</span>
+    </div>
+</header>
+
+<div class="container">
+
+    <!-- ABAS -->
+    <div class="tabs">
+        <button class="tab ativa" onclick="mudarAba('cadastro')">➕ Cadastrar</button>
+        <button class="tab" onclick="mudarAba('lista')">📋 Funcionários</button>
+    </div>
+
+    <!-- PAINEL CADASTRO -->
+    <div id="painel-cadastro" class="painel ativo">
+        <div class="card">
+            <h2>📝 Novo Funcionário</h2>
+
+            <div id="alerta" class="alerta"></div>
+
+            <div class="grid-form">
+                <div class="campo">
+                    <label>Nome Completo *</label>
+                    <input type="text" id="nome" placeholder="João da Silva">
+                </div>
+                <div class="campo">
+                    <label>CPF *</label>
+                    <input type="text" id="cpf" placeholder="000.000.000-00" maxlength="14">
+                </div>
+                <div class="campo">
+                    <label>Email *</label>
+                    <input type="email" id="email" placeholder="joao@empresa.com">
+                </div>
+                <div class="campo">
+                    <label>Telefone</label>
+                    <input type="text" id="telefone" placeholder="(00) 00000-0000">
+                </div>
+                <div class="campo">
+                    <label>Cargo *</label>
+                    <input type="text" id="cargo" placeholder="Analista de Sistemas">
+                </div>
+                <div class="campo">
+                    <label>Departamento *</label>
+                    <select id="departamento">
+                        <option value="">Selecione...</option>
+                        <option>Tecnologia</option>
+                        <option>Recursos Humanos</option>
+                        <option>Financeiro</option>
+                        <option>Comercial</option>
+                        <option>Marketing</option>
+                        <option>Operações</option>
+                        <option>Jurídico</option>
+                        <option>Administrativo</option>
+                    </select>
+                </div>
+                <div class="campo">
+                    <label>Salário (R$) *</label>
+                    <input type="number" id="salario" placeholder="3500.00" min="0" step="0.01">
+                </div>
+                <div class="campo">
+                    <label>Data de Admissão</label>
+                    <input type="date" id="dataAdmissao">
+                </div>
+            </div>
+
+            <div class="acoes-form">
+                <button class="btn btn-primario" onclick="cadastrarFuncionario()">✅ Cadastrar Funcionário</button>
+                <button class="btn btn-secundario" onclick="limparFormulario()">🗑 Limpar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAINEL LISTA -->
+    <div id="painel-lista" class="painel">
+        <div class="card">
+            <h2>📋 Funcionários Cadastrados</h2>
+
+            <div class="barra-busca">
+                <input type="text" id="termoBusca" placeholder="🔍 Buscar por nome, cargo ou departamento..." oninput="buscarFuncionarios()">
+                <button class="btn btn-primario" onclick="carregarFuncionarios()">↻ Atualizar</button>
+            </div>
+
+            <div class="wrapper-tabela">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Funcionário</th>
+                            <th>Cargo</th>
+                            <th>Departamento</th>
+                            <th>Email</th>
+                            <th>Salário</th>
+                            <th>Admissão</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabelaBody">
+                        <tr><td colspan="7">
+                            <div class="vazio">
+                                <div class="emoji">⏳</div>
+                                <p>Carregando...</p>
+                            </div>
+                        </td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- MODAL EDIÇÃO -->
+<div class="overlay" id="overlay" onclick="fecharModal(event)">
+    <div class="modal">
+        <div class="modal-header">
+            <h2>✏️ Editar Funcionário</h2>
+            <button class="btn-fechar" onclick="fecharModal()">×</button>
+        </div>
+        <div id="alertaModal" class="alerta"></div>
+        <div class="grid-form">
+            <input type="hidden" id="editId">
+            <div class="campo">
+                <label>Nome Completo *</label>
+                <input type="text" id="editNome">
+            </div>
+            <div class="campo">
+                <label>Email *</label>
+                <input type="email" id="editEmail">
+            </div>
+            <div class="campo">
+                <label>Cargo *</label>
+                <input type="text" id="editCargo">
+            </div>
+            <div class="campo">
+                <label>Departamento *</label>
+                <select id="editDepartamento">
+                    <option value="">Selecione...</option>
+                    <option>Tecnologia</option>
+                    <option>Recursos Humanos</option>
+                    <option>Financeiro</option>
+                    <option>Comercial</option>
+                    <option>Marketing</option>
+                    <option>Operações</option>
+                    <option>Jurídico</option>
+                    <option>Administrativo</option>
+                </select>
+            </div>
+            <div class="campo">
+                <label>Salário (R$) *</label>
+                <input type="number" id="editSalario" min="0" step="0.01">
+            </div>
+            <div class="campo">
+                <label>Telefone</label>
+                <input type="text" id="editTelefone">
+            </div>
+            <div class="campo">
+                <label>Data de Admissão</label>
+                <input type="date" id="editDataAdmissao">
+            </div>
+        </div>
+        <div class="acoes-form">
+            <button class="btn btn-primario" onclick="salvarEdicao()">💾 Salvar Alterações</button>
+            <button class="btn btn-secundario" onclick="fecharModal()">Cancelar</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const API = '/api/funcionarios';
+
+    // Máscara CPF
+    document.getElementById('cpf').addEventListener('input', function(e) {
+        let v = e.target.value.replace(/\D/g, '');
+        v = v.replace(/(\d{3})(\d)/, '$1.$2');
+        v = v.replace(/(\d{3})(\d)/, '$1.$2');
+        v = v.replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+        e.target.value = v;
+    });
+
+    // Mudar aba
+    function mudarAba(aba) {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('ativa'));
+        document.querySelectorAll('.painel').forEach(p => p.classList.remove('ativo'));
+        const idx = aba === 'cadastro' ? 0 : 1;
+        document.querySelectorAll('.tab')[idx].classList.add('ativa');
+        document.getElementById('painel-' + aba).classList.add('ativo');
+        if (aba === 'lista') carregarFuncionarios();
+    }
+
+    // Mostrar alerta
+    function mostrarAlerta(msg, tipo, elementoId = 'alerta') {
+        const el = document.getElementById(elementoId);
+        el.textContent = msg;
+        el.className = 'alerta ' + tipo;
+        el.style.display = 'block';
+        setTimeout(() => el.style.display = 'none', 4000);
+    }
+
+    // Carregar lista
+    async function carregarFuncionarios(termo = '') {
+        try {
+            const url = termo ? `${API}?busca=${encodeURIComponent(termo)}` : API;
+            const res = await fetch(url);
+            const lista = await res.json();
+            renderizarTabela(lista);
+            document.getElementById('totalFuncionarios').textContent = lista.length;
+        } catch (e) {
+            renderizarTabela([]);
+        }
+    }
+
+    function buscarFuncionarios() {
+        const termo = document.getElementById('termoBusca').value;
+        carregarFuncionarios(termo);
+    }
+
+    function renderizarTabela(lista) {
+        const tbody = document.getElementById('tabelaBody');
+        if (!lista.length) {
+            tbody.innerHTML = `<tr><td colspan="7">
+                <div class="vazio">
+                    <div class="emoji">👤</div>
+                    <p>Nenhum funcionário encontrado</p>
+                </div>
+            </td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = lista.map(f => {
+            const iniciais = f.nome.split(' ').map(n => n[0]).slice(0, 2).join('').toUpperCase();
+            const salario = f.salario.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            const admissao = f.dataAdmissao ? new Date(f.dataAdmissao + 'T00:00:00').toLocaleDateString('pt-BR') : '-';
+            return `
+            <tr>
+                <td>
+                    <div class="cell-nome">
+                        <div class="avatar">${iniciais}</div>
+                        <div>
+                            <div style="font-weight:600">${f.nome}</div>
+                            <div style="font-size:12px;color:var(--texto-leve)">${f.cpf}</div>
+                        </div>
+                    </div>
+                </td>
+                <td>${f.cargo}</td>
+                <td><span class="badge badge-azul">${f.departamento}</span></td>
+                <td style="color:var(--texto-leve)">${f.email}</td>
+                <td style="font-weight:600;color:var(--verde)">${salario}</td>
+                <td style="color:var(--texto-leve)">${admissao}</td>
+                <td>
+                    <div style="display:flex;gap:6px">
+                        <button class="btn btn-sm btn-secundario" onclick="abrirEdicao(${JSON.stringify(f).replace(/"/g, '&quot;')})">✏️</button>
+                        <button class="btn btn-sm btn-danger" onclick="deletarFuncionario(${f.id}, '${f.nome}')">🗑</button>
+                    </div>
+                </td>
+            </tr>`;
+        }).join('');
+    }
+
+    // Cadastrar
+    async function cadastrarFuncionario() {
+        const dados = {
+            nome: document.getElementById('nome').value.trim(),
+            cpf: document.getElementById('cpf').value.trim(),
+            email: document.getElementById('email').value.trim(),
+            telefone: document.getElementById('telefone').value.trim(),
+            cargo: document.getElementById('cargo').value.trim(),
+            departamento: document.getElementById('departamento').value,
+            salario: parseFloat(document.getElementById('salario').value),
+            dataAdmissao: document.getElementById('dataAdmissao').value || null,
+        };
+
+        if (!dados.nome || !dados.cpf || !dados.email || !dados.cargo || !dados.departamento || !dados.salario) {
+            mostrarAlerta('❌ Preencha todos os campos obrigatórios!', 'erro');
+            return;
+        }
+
+        try {
+            const res = await fetch(API, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(dados)
+            });
+
+            if (res.ok) {
+                mostrarAlerta('✅ Funcionário cadastrado com sucesso!', 'sucesso');
+                limparFormulario();
+                atualizarContador();
+            } else {
+                const erro = await res.json();
+                mostrarAlerta('❌ ' + (erro.erro || 'Erro ao cadastrar.'), 'erro');
+            }
+        } catch (e) {
+            mostrarAlerta('❌ Erro de conexão com o servidor.', 'erro');
+        }
+    }
+
+    async function atualizarContador() {
+        try {
+            const res = await fetch(API);
+            const lista = await res.json();
+            document.getElementById('totalFuncionarios').textContent = lista.length;
+        } catch {}
+    }
+
+    function limparFormulario() {
+        ['nome','cpf','email','telefone','cargo','salario','dataAdmissao'].forEach(id => {
+            document.getElementById(id).value = '';
+        });
+        document.getElementById('departamento').value = '';
+    }
+
+    // Deletar
+    async function deletarFuncionario(id, nome) {
+        if (!confirm(`Tem certeza que deseja remover "${nome}"?`)) return;
+        try {
+            const res = await fetch(`${API}/${id}`, { method: 'DELETE' });
+            if (res.ok) {
+                carregarFuncionarios(document.getElementById('termoBusca').value);
+                atualizarContador();
+            } else {
+                alert('Erro ao remover funcionário.');
+            }
+        } catch {
+            alert('Erro de conexão.');
+        }
+    }
+
+    // Edição
+    function abrirEdicao(f) {
+        document.getElementById('editId').value = f.id;
+        document.getElementById('editNome').value = f.nome;
+        document.getElementById('editEmail').value = f.email;
+        document.getElementById('editCargo').value = f.cargo;
+        document.getElementById('editDepartamento').value = f.departamento;
+        document.getElementById('editSalario').value = f.salario;
+        document.getElementById('editTelefone').value = f.telefone || '';
+        document.getElementById('editDataAdmissao').value = f.dataAdmissao || '';
+        document.getElementById('overlay').classList.add('aberto');
+    }
+
+    function fecharModal(e) {
+        if (!e || e.target === document.getElementById('overlay')) {
+            document.getElementById('overlay').classList.remove('aberto');
+        }
+    }
+
+    async function salvarEdicao() {
+        const id = document.getElementById('editId').value;
+        const dados = {
+            nome: document.getElementById('editNome').value.trim(),
+            email: document.getElementById('editEmail').value.trim(),
+            cargo: document.getElementById('editCargo').value.trim(),
+            departamento: document.getElementById('editDepartamento').value,
+            salario: parseFloat(document.getElementById('editSalario').value),
+            telefone: document.getElementById('editTelefone').value.trim(),
+            dataAdmissao: document.getElementById('editDataAdmissao').value || null,
+        };
+
+        try {
+            const res = await fetch(`${API}/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(dados)
+            });
+
+            if (res.ok) {
+                fecharModal();
+                carregarFuncionarios(document.getElementById('termoBusca').value);
+                mostrarAlerta('✅ Funcionário atualizado!', 'sucesso');
+            } else {
+                const erro = await res.json();
+                mostrarAlerta('❌ ' + (erro.erro || 'Erro ao atualizar.'), 'erro', 'alertaModal');
+            }
+        } catch {
+            mostrarAlerta('❌ Erro de conexão.', 'erro', 'alertaModal');
+        }
+    }
+
+    // Init
+    atualizarContador();
+</script>
+</body>
+</html>
